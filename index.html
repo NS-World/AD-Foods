@@ -1,128 +1,59 @@
 <!DOCTYPE html>
-<html lang="en-IN" data-ink="light">
+<html lang="en-IN">
 <head>
 <meta charset="utf-8">
 <title>Aaradhana Dairy Farm</title>
-<meta name="claude:search" content="A scroll-driven 3D website for a sweet shop. Visitors scroll through 3D plates of penda, kaju katri, truffle and gulkand, follow a milk tanker from village to shop, fill a 3D gift box, and order from the catalogue on WhatsApp. Bold festive colours and large lettering.">
-<meta name="description" content="Penda, kaju katri, dry fruit sweets, shrikhand, rabdi and gift boxes from Aaradhana Dairy Farm, Keshod, since 1999. Order on WhatsApp.">
+<meta name="claude:search" content="A short, cinematic website for a premium Indian sweet shop. Scrolling moves a camera around realistic 3D scenes of a brass thali, penda, kaju katri and an opening gift box. Visitors see a few premium sweets and order on WhatsApp or by phone. Dark maroon and gold.">
+<meta name="description" content="Premium mithai from Keshod, made with pure milk since 1999. Order on WhatsApp or call.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#74101d">
+<meta name="theme-color" content="#1a0407">
 <meta property="og:title" content="Aaradhana Dairy Farm">
-<meta property="og:description" content="Mithai from Keshod, made with pure milk since 1999.">
+<meta property="og:description" content="Premium mithai from Keshod, made with pure milk since 1999.">
+<meta property="og:image" content="images/icon-512.png">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="images/favicon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
-<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
-<link rel="modulepreload" href="vendor/three/three.module.min.js">
 </head>
 <body>
-<div id="stage" aria-hidden="true">
-  <div id="bg"></div>
-  <div id="words"><span lang="gu">આરાધના</span><span>Penda</span><span>Katri</span><span>Truffle</span><span>Gulkand</span></div>
-  <canvas id="canvas"></canvas>
-  <img id="fallback" alt="">
-</div>
-
 <header>
-  <a class="logo" href="#top"><img src="images/logo.png" width="640" height="323" alt="Aaradhana Dairy Farm"></a>
-  <nav><a href="#sweets">Sweets</a><a href="#journey">How we make it</a><a href="#box">Gift box</a><a href="#story">Our story</a><a href="#contact-us">Contact</a></nav>
-  <button class="btn" id="open-list" type="button">Order list <b id="count">0</b></button>
+  <a class="logo" href="#top"><img src="images/logo.svg" width="119" height="60" alt="Aaradhana Dairy Farm"></a>
+  <nav><a href="#sweets">Sweets</a><a href="#gifts">Gift boxes</a><a href="#contact">Contact</a></nav>
+  <a class="btn" data-wa="Hello, I would like to order sweets.">Order on WhatsApp</a>
 </header>
 
 <main>
-<section id="top" class="scene">
+<section class="film" id="top" data-scenes="thali penda katri">
   <div class="pin">
-    <div class="plate on">
-      <h1>Mithai from Keshod, pure since 1999</h1>
-      <p>Milk sweets, dry fruit sweets, shrikhand and rabdi, all made in our own factory.</p>
-      <a class="btn gold" href="#sweets">See all sweets</a>
-    </div>
-    <div class="plate"><h2>Thabdi Penda</h2><p>The one we are famous for. Slow-cooked and grainy, topped with pista.</p><button class="btn" type="button" data-add="Thabdi Penda">Add to order list</button></div>
-    <div class="plate"><h2>Kaju Katri</h2><p>Cashew, less sugar, and a fine silver leaf on top.</p><button class="btn gold" type="button" data-add="Kaju Katri">Add to order list</button></div>
-    <div class="plate"><h2>Pista Truffle</h2><p>Real milk and white chocolate, rolled in chopped pista.</p><button class="btn gold" type="button" data-add="Pista Truffle">Add to order list</button></div>
-    <div class="plate"><h2>Gulkand Plaza</h2><p>A chilled, rose-infused chena sweet, poured into a clay bowl.</p><button class="btn" type="button" data-add="Gulkand Plaza">Add to order list</button></div>
-    <div id="dots" role="group" aria-label="Choose a sweet"><button type="button" aria-label="Start"></button><button type="button" aria-label="Thabdi Penda"></button><button type="button" aria-label="Kaju Katri"></button><button type="button" aria-label="Pista Truffle"></button><button type="button" aria-label="Gulkand Plaza"></button></div>
+    <canvas aria-hidden="true"></canvas>
+    <div class="say on"><h1>Pure mithai from Keshod, since 1999</h1><a class="btn" href="#sweets">See our sweets</a></div>
+    <div class="say"><h2>Thabdi Penda</h2><p>Slow-cooked and grainy. The one we are famous for.</p></div>
+    <div class="say"><h2>Kaju Katri</h2><p>Pure cashew under fine silver leaf.</p></div>
   </div>
 </section>
 
-<section id="sweets" class="sheet over">
-  <div class="wrap">
-    <div class="bar">
-      <h2>The full range</h2>
-      <input id="search" type="search" placeholder="Search all sweets" aria-label="Search all sweets">
-    </div>
-    <div class="chips" id="chips" role="group" aria-label="Filter by type"></div>
-    <div id="groups"></div>
-    <p id="none" hidden>No sweet matches that search.</p>
-  </div>
+<section id="sweets" class="wrap">
+  <h2>Our premium sweets</h2>
+  <ul id="grid"></ul>
+  <p class="more">Want something else? We make many more sweets, shrikhand and rabdi. <a data-wa="Hello, please send me your full list of sweets.">Ask on WhatsApp</a> or <a data-call>call us</a>.</p>
 </section>
 
-<section id="journey" class="scene">
+<section class="film short" id="gifts" data-scenes="box">
   <div class="pin">
-    <div class="step on"><h2>From the villages around Keshod</h2><p>Fresh milk reaches our chilling plant every single day.</p></div>
-    <div class="step"><h2>Tested before it is used</h2><p>Every batch is checked for fat, SNF and adulteration, then kept cold.</p></div>
-    <div class="step"><h2>Cooked in our own kitchen</h2><p>Steam-heated kadhais cook the khoya evenly. Nothing is outsourced.</p></div>
-    <div class="step"><h2>On the counter by 10–11 AM</h2><p>Work starts at dawn, so the sweets you buy are fresh that morning.</p></div>
-  </div>
-</section>
-
-<section id="story" class="sheet over story">
-  <div class="wrap">
-    <h2>It began with three brothers and one small room</h2>
-    <p>In 1999 they made milk, curd and sweets in a 10×10 ft room in Keshod. The same family, now with its next generation, runs its own modern factory today.</p>
-    <dl>
-      <div><dt>20–25 litres</dt><dd>of milk a day in 1999</dd><i style="width:1.2%"></i></div>
-      <div><dt>2,000–2,500 litres</dt><dd>of milk a day now</dd><i style="width:100%"></i></div>
-    </dl>
-    <div class="photos">
-      <img src="images/gift-corporate.webp" loading="lazy" alt="Aaradhana gift boxes in cream, blue, maroon and pink">
-      <div><h3>Gifts that carry your name</h3><p>Custom boxes, sleeves and message cards with your company logo. We supply 100+ corporate clients, caterers and event planners.</p><a class="btn" id="gift-link" href="#contact-us" target="_blank" rel="noopener">Ask about bulk gifts</a></div>
-    </div>
-  </div>
-</section>
-
-<section id="box" class="scene">
-  <div class="pin">
-    <div class="builder">
-      <h2>Fill your own box</h2>
-      <p>Tap a sweet and it drops into the box.</p>
-      <div class="picks"><button type="button" data-fill="Thabdi Penda">Thabdi Penda</button><button type="button" data-fill="Kesar Penda">Kesar Penda</button><button type="button" data-fill="Kaju Katri">Kaju Katri</button><button type="button" data-fill="Pista Truffle">Pista Truffle</button><button type="button" data-fill="Nutty Roll">Nutty Roll</button></div>
-      <p class="status" aria-live="polite"><b id="box-status"></b><span id="box-list"></span></p>
-      <div class="acts"><a class="btn gold" id="box-send" href="#contact-us" target="_blank" rel="noopener">Send this box on WhatsApp</a><button class="plain" type="button" id="box-undo">Remove last</button><button class="plain" type="button" id="box-empty">Empty box</button></div>
-    </div>
-  </div>
-</section>
-
-<section class="sheet over scoop">
-  <div class="wrap">
-    <img src="images/scoopiez-cup.webp" loading="lazy" alt="Scoopie'z ice cream cup with rose petals and nuts">
-    <div>
-      <h2>Our ice cream: Scoopie'z</h2>
-      <p>Made with pure milk and cream and less added sugar, with no palm oil or vegetable fat. Franchise enquiries are open.</p>
-      <p><a class="btn" href="https://scoopiez.in" target="_blank" rel="noopener">Visit scoopiez.in</a> <a class="call" href="tel:+919723526906">+91 97235 26906</a></p>
-    </div>
-    <img src="images/scoopiez-tub.webp" loading="lazy" alt="Scoopie'z ice cream tub">
+    <canvas aria-hidden="true"></canvas>
+    <div class="say on"><h2>Gift boxes for every celebration</h2><p>Made to order for weddings, festivals and offices.</p><a class="btn" data-wa="Hello, I would like to ask about gift boxes.">Ask about gift boxes</a></div>
   </div>
 </section>
 </main>
 
-<footer id="contact-us" class="sheet">
-  <div class="wrap"><h2>Visit or call us</h2><div id="contact"></div><p><a href="https://www.instagram.com/aradhanadairy.farm/" target="_blank" rel="noopener">Follow us on Instagram</a></p></div>
-</footer>
-
-<dialog id="list" aria-labelledby="list-title">
-  <div class="bar"><h2 id="list-title">Your order list</h2><button type="button" class="x" id="close-list" aria-label="Close order list">×</button></div>
-  <ul id="items"></ul>
-  <p id="empty">Your list is empty. Add a sweet to begin.</p>
-  <div id="send">
-    <label>Your name <input id="who" autocomplete="name"></label>
-    <label>Note <textarea id="note" rows="2" placeholder="Date needed, pickup or delivery"></textarea></label>
-    <a class="btn wa" id="wa" target="_blank" rel="noopener" href="#contact-us">Send on WhatsApp</a>
-    <button type="button" class="plain" id="clear">Clear list</button>
+<footer id="contact">
+  <div class="wrap">
+    <img src="images/logo.svg" width="178" height="90" alt="" loading="lazy">
+    <div><a class="number" data-call data-number></a><p id="address"></p><p id="hours"></p><p><a id="email"></a></p></div>
+    <p class="links"><a href="https://www.instagram.com/aradhanadairy.farm/" target="_blank" rel="noopener">Instagram</a><a href="https://scoopiez.in" target="_blank" rel="noopener">Our ice cream</a><a href="staff/" rel="nofollow">Staff login</a></p>
   </div>
-</dialog>
-
-<script src="js/config.js"></script>
-<script src="js/products.js"></script>
-<script src="js/app.js"></script>
-<script type="module" src="js/3d/stage.js"></script>
+</footer>
+<script src="js/site.js"></script>
+<script src="js/film.js"></script>
 </body>
 </html>

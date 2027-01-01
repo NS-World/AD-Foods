@@ -1,0 +1,19 @@
+{
+  "number": "+91 82006 62128",
+  "email": "",
+  "address": "Jagdish Complex, Mangrol Road, Keshod, Gujarat",
+  "hours": "",
+  "sweets": [
+    { "id": "thabdi-penda", "name": "Thabdi Penda", "text": "Slow-cooked and grainy. The one we are famous for.", "price": "", "show": true },
+    { "id": "kaju-katri", "name": "Kaju Katri", "text": "Pure cashew under fine silver leaf.", "price": "", "show": true },
+    { "id": "pista-truffle", "name": "Pista Truffle", "text": "White chocolate rolled in pista.", "price": "", "show": true },
+    { "id": "kesar-penda", "name": "Kesar Penda", "text": "Saffron penda with almond.", "price": "", "show": true },
+    { "id": "kaju-honey", "name": "Kaju Honey", "text": "Cashew rounds with chopped nuts.", "price": "", "show": true },
+    { "id": "kaju-kesar-jalebi", "name": "Kaju Kesar Jalebi", "text": "Cashew and saffron in a swirl.", "price": "", "show": true },
+    { "id": "kesar-kaju-katri", "name": "Kesar Kaju Katri", "text": "Cashew and saffron under silver leaf.", "price": "", "show": false },
+    { "id": "anjeer-katri", "name": "Anjeer Katri", "text": "Pure milk and rich anjeer.", "price": "", "show": false },
+    { "id": "dry-fruit-roll", "name": "Dry Fruit Roll", "text": "Pure milk with crunchy nuts.", "price": "", "show": false },
+    { "id": "choco-marble", "name": "Choco Marble", "text": "Nut-filled bars with a marbled top.", "price": "", "show": false },
+    { "id": "biscoff-crunch", "name": "Biscoff Crunch", "text": "Biscoff bites with a creamy centre.", "price": "", "show": false }
+  ]
+}

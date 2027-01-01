@@ -1,0 +1,4 @@
+staff/private/*
+!staff/private/.htaccess
+data/site.json
+renders/
