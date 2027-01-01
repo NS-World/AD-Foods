@@ -2,8 +2,8 @@
 
 A catalogue website where visitors build an order list and send it on WhatsApp. Plain HTML, CSS and JavaScript with no build step: open `index.html`, or upload the whole folder to any web hosting.
 
-- `js/config.js`: WhatsApp number, phone, address, hours and map link. Empty values stay hidden.
+- `js/config.js`: WhatsApp order number, addresses and phone numbers.
 - `js/products.js`: products, categories and prices.
-- `images/`: one photo per product, named after the product's `id`.
+- `images/`: product photos, named in `js/products.js`.
 
-**Before going live:** fill in `whatsapp` in `js/config.js`. Until then WhatsApp asks the visitor to choose a contact.
+**Before going live:** confirm that the `whatsapp` number in `js/config.js` is the one that should receive orders.

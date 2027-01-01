@@ -1,9 +1,10 @@
-// Business details. Anything left as "" stays hidden on the website.
+// Business details, from the Aaradhana catalogue.
 const SHOP = {
   name: "Aaradhana Dairy Farm",
-  whatsapp: "",   // country code + number, digits only, e.g. "919800000000"
-  phone: "",      // as it should be shown, e.g. "+91 98000 00000"
-  address: "",
-  hours: "",
-  mapUrl: "",     // Google Maps link
+  whatsapp: "918200662128",   // orders go here: country code + number, digits only
+  places: [
+    { title: "Retail outlet", name: "Aaradhana Dairy Farm", address: "Shop No. 1, Jagdish Complex, Mangrol Road, Keshod 362220, Gujarat", phones: ["+91 82006 62128", "+91 98242 30230"] },
+    { title: "Manufacturing unit", name: "Aaradhana Foods", address: "S.R. 630/2, Industrial Plot No. 1, Near Army Petroleum, Mangrol Road, Keshod 362220, Gujarat", phones: ["+91 97235 26906"] },
+    { title: "Ice cream", name: "Scoopie'z Ice Cream", address: "At Aaradhana Foods, Near Army Petroleum, Mangrol Road, Keshod 362220, Gujarat", phones: ["+91 97235 26906", "+91 99741 82869"] },
+  ],
 };

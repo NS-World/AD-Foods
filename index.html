@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Aaradhana Dairy Farm</title>
-<meta name="claude:search" content="A sweet shop website with a photo catalogue of penda, kaju katli, dryfruit and fusion mithai. Visitors filter or search sweets, add them to an order list with weight and quantity, and send the list on WhatsApp. Deep maroon and white with large product photos.">
-<meta name="description" content="Penda, kaju katli, dryfruit sweets and gift boxes from Aaradhana Dairy Farm, since 1999. See the full range and order on WhatsApp.">
+<meta name="claude:search" content="A sweet shop website with a photo catalogue of milk sweets, dry fruit sweets, shrikhand and rabdi. Visitors filter or search, add sweets to an order list with weight and quantity, and send it on WhatsApp. It also covers gifting, the family story, an ice cream brand and contact details. Deep maroon and white with large product photos.">
+<meta name="description" content="Penda, kaju katri, dry fruit sweets, shrikhand, rabdi and gift boxes from Aaradhana Dairy Farm, Keshod, since 1999. See the full range and order on WhatsApp.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#74101d">
 <meta property="og:title" content="Aaradhana Dairy Farm">
@@ -14,8 +14,8 @@
 </head>
 <body>
 <header>
-  <a class="logo" href="#top"><img src="images/logo.png" width="381" height="191" alt="Aaradhana Dairy Farm"></a>
-  <nav><a href="#sweets">Sweets</a><a href="#gifts">Gift boxes</a><a href="#order">How to order</a></nav>
+  <a class="logo" href="#top"><img src="images/logo.png" width="640" height="321" alt="Aaradhana Dairy Farm"></a>
+  <nav><a href="#sweets">Sweets</a><a href="#gifts">Gift boxes</a><a href="#story">Our story</a><a href="#contact-us">Contact</a></nav>
   <button class="btn" id="open-list" type="button">Order list <b id="count">0</b></button>
 </header>
 
@@ -23,7 +23,7 @@
 <section class="hero">
   <div>
     <h1>Taste of the traditions, since 1999</h1>
-    <p>Penda, kaju katli, dryfruit sweets and new favourites. Choose what you like and send your order on WhatsApp.</p>
+    <p>Milk sweets, dry fruit sweets, shrikhand and rabdi, made in our own factory in Keshod. Choose what you like and send your order on WhatsApp.</p>
     <a class="btn gold" href="#sweets">See all sweets</a>
   </div>
   <img src="images/hero.webp" alt="Brass tray of kaju katli, kesar penda and dryfruit sweets beside an Aaradhana gift box">
@@ -35,21 +35,21 @@
     <input id="search" type="search" placeholder="Search sweets" aria-label="Search sweets">
   </div>
   <div class="chips" id="chips" role="group" aria-label="Filter by type"></div>
-  <ul class="grid" id="grid"></ul>
+  <div id="groups"></div>
   <p id="none" hidden>No sweet matches that search.</p>
 </section>
 
 <section id="gifts" class="gifts">
   <div class="wrap">
     <div class="intro">
-      <h2>Boxes for festivals and family</h2>
-      <p>Send us the occasion and how many boxes you need. We will reply on WhatsApp with options.</p>
+      <h2>Gifts for festivals, offices and weddings</h2>
+      <p>Custom boxes, sleeves and message cards, with your company logo if you need it. We also supply caterers and event planners in bulk.</p>
       <a class="btn gold" id="gift-link" href="#order" target="_blank" rel="noopener">Ask about gift boxes</a>
     </div>
     <div class="photos">
+      <img src="images/gift-corporate.webp" loading="lazy" alt="Aaradhana gift boxes in cream, blue, maroon and pink">
       <img src="images/gift-festive.webp" loading="lazy" alt="Open gift box filled with rows of assorted sweets">
       <img src="images/gift-premium.webp" loading="lazy" alt="Premium Quality Sweets box with a tray of four kinds of sweets">
-      <img src="images/gift-navratri.webp" loading="lazy" alt="Sweet box with bowls of gulab jamun and milk desserts">
     </div>
   </div>
 </section>
@@ -57,18 +57,43 @@
 <section id="order" class="wrap how">
   <h2>How to order</h2>
   <ol>
-    <li><h3>Make your list</h3><p>Add sweets and choose the weight and quantity.</p></li>
+    <li><h3>Make your list</h3><p>Add sweets, then open your list to choose the weight and quantity.</p></li>
     <li><h3>Send it on WhatsApp</h3><p>Your list opens as a ready message. Check it and press send.</p></li>
     <li><h3>We confirm</h3><p>We reply with the price, availability and pickup or delivery details.</p></li>
   </ol>
 </section>
+
+<section id="story" class="story">
+  <div class="wrap">
+    <div>
+      <h2>From one small room in Keshod</h2>
+      <p>In 1999, three brothers began making milk, curd and sweets in a 10×10 ft room. The milk still comes from the villages around Keshod. Today the same family, with its next generation, makes everything in its own factory.</p>
+      <dl><div><dt>1999</dt><dd>20–25 litres of milk a day</dd></div><div><dt>Today</dt><dd>2,000–2,500 litres of milk a day</dd></div></dl>
+    </div>
+    <ul>
+      <li><h3>Fresh village milk</h3><p>Collected daily and tested for fat, SNF and adulteration.</p></li>
+      <li><h3>Made in-house</h3><p>Nothing is outsourced, from the first drop of milk to the final seal.</p></li>
+      <li><h3>Fresh every morning</h3><p>Our kitchen starts at dawn. Sweets reach the counter by 10–11 AM.</p></li>
+      <li><h3>Zero adulteration</h3><p>Our guarantee on every sweet and dairy product.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="scoop">
+  <div class="wrap">
+    <img src="images/scoopiez-cup.webp" loading="lazy" alt="Scoopie'z ice cream cup with rose petals and nuts">
+    <div>
+      <h2>Our ice cream: Scoopie'z</h2>
+      <p>Made with pure milk and cream and less added sugar, with no palm oil or vegetable fat. Franchise enquiries are open.</p>
+      <p><a class="btn" href="https://scoopiez.in" target="_blank" rel="noopener">Visit scoopiez.in</a> <a class="call" href="tel:+919723526906">+91 97235 26906</a></p>
+    </div>
+    <img src="images/scoopiez-tub.webp" loading="lazy" alt="Scoopie'z ice cream tub">
+  </div>
+</section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <div><h2>Aaradhana Dairy Farm</h2><p>Traditional sweets since 1999</p></div>
-    <address id="contact"></address>
-  </div>
+<footer id="contact-us">
+  <div class="wrap"><h2>Visit or call us</h2><div id="contact"></div></div>
 </footer>
 
 <dialog id="list" aria-labelledby="list-title">

@@ -1,36 +1,41 @@
-// The catalogue. To add an item, copy a line and put its photo in images/.
-// unit:  "weight" (250 g / 500 g / 1 kg) or "piece"
-// price: leave null to hide it, or write text such as "₹800 per kg"
+// The catalogue, by category.
+// photos: items shown as a card. The photo is images/<id>.webp.
+//   [id, name, short text, other words people may search]
+// names:  items without a photo yet, shown as a list.
+//   To give one a photo, move it to photos and add the picture.
+// Items sold by piece, not weight, go in BY_PIECE.
+// PRICES: add a line to show a price, e.g. "Kaju Katri": "₹900 per kg".
 const CATEGORIES = [
-  ["penda", "Penda"],
-  ["kaju", "Kaju sweets"],
-  ["dryfruit", "Dryfruit sweets"],
-  ["fusion", "Chocolate and fusion"],
-  ["assorted", "Halwa and mixes"],
-  ["chilled", "Chilled"],
+  { id: "milk", name: "Milk sweets", photos: [
+      ["thabdi-penda", "Thabdi Penda", "Our famous penda, topped with pista."],
+      ["kesar-penda", "Kesar Penda", "Saffron penda finished with almond."],
+      ["milk-peda", "Special Milk Peda", "Pure milk, traditional milky flavour."],
+      ["anjeer-katri", "Anjeer Katri", "Pure milk and rich anjeer crush.", "katli"],
+      ["dry-fruit-katri", "Dry Fruit Katri", "Pure milk with dry fruit and jelly.", "katli dryfruit"],
+      ["dry-fruit-roll", "Dry Fruit Roll", "Pure milk with crunchy nuts.", "dryfruit"],
+      ["nutty-roll", "Nutty Roll", "Premium dry fruit with white chocolate."],
+      ["pista-truffle", "Pista Truffle", "Real milk, white chocolate and pista."],
+      ["choco-marble", "Choco Marble", "Nut-filled bars with a marbled chocolate top."],
+      ["cookie-exotica", "Cookie Exotica", "Milk sweet with chocolate cookie pieces."],
+      ["bombay-halwa", "Bombay Halwa", "Four flavours in one box, in pure desi ghee.", "mumbai"],
+      ["mix-sweets", "Mix Sweets", "A box from our premium range."],
+    ], names: ["Thabdi", "Safed Penda", "Mawa Penda", "Safed Barfi", "Kesar Barfi", "Chocolate Barfi", "Anjeer Barfi", "Mango Barfi", "Orange Barfi", "Jelly Barfi", "Gulab Kalakand", "Dulari", "Topra Pak", "Anjeer Pak", "Khajur Pak", "Sangam Katri", "Gulab Katri", "Rose Petal Ladoo", "Chocolate Chips Ladoo", "Kashmiri Ladoo", "Butterscotch Ladoo", "Paneer Ladoo", "Motichoor Ladoo", "Brij Ladoo", "Dry Fruit Kesar Vati", "American Dry Roll", "Five Star Roll", "Chocolate Cream Roll", "Jamfal Slice", "Pista Slice", "Anjeer Bowl", "Kesar Pista Bite", "Bounty Bite", "Brownie Butterscotch"] },
+  { id: "dryfruit", name: "Dry fruit sweets", photos: [
+      ["kaju-katri", "Kaju Katri", "Made from cashew, with less sugar.", "katli"],
+      ["kesar-kaju-katri", "Kesar Kaju Katri", "Kaju katri with saffron.", "katli"],
+      ["kaju-honey", "Kaju Honey", "Cashew rounds topped with chopped nuts."],
+      ["kaju-kesar-jalebi", "Kaju Kesar Jalebi", "Cashew and saffron in a jalebi swirl."],
+      ["kaju-exotica", "Kaju Exotica", "Soft cashew squares with nuts through them."],
+      ["biscoff-exotica", "Biscoff Exotica", "Milky, creamy flavour with Biscoff biscuits."],
+      ["biscoff-crunch", "Biscoff Crunch", "Biscoff-coated bites with a creamy centre."],
+      ["anjeer-cutlet", "Dry Fruit Anjeer Cutlet", "Fig and dry fruit, cut in diamonds.", "dryfruit"],
+    ], names: ["Kesar Anjeer Katri", "Kaju Apple", "Kaju Anjeer Roll", "Kaju Kesar Roll", "Cookies n Crunch", "Roasted Punch"] },
+  { id: "shrikhand", name: "Shrikhand", note: "Made only from pure milk, with no milk powder. Ask us about Ice Cream Shrikhand and Mattho too.", photos: [],
+    names: ["Dry Fruit Shrikhand", "Rajasthani Mewa Shrikhand", "Kesar Pista Shrikhand", "American Nut Shrikhand", "Mawa Badam Shrikhand", "Raj Bhog Shrikhand", "Chocolate Almond Shrikhand", "Afghani Mewa Shrikhand", "Roasted Pista Shrikhand"] },
+  { id: "liquid", name: "Liquid sweets", note: "Thabdi Rabdi is our signature. Have a flavour in mind? We can make a sample rabdi for you.", photos: [
+      ["gulkand-plaza", "Gulkand Plaza", "A rose-infused chena delight."],
+      ["badam-shake", "Badam Shake", "A custard and almond delight."],
+    ], names: ["Thabdi Rabdi", "Basundi", "Angoor Rabdi", "Kesar Angoor Rabdi", "Dry Fruit Rabdi", "Kesar Dry Fruit Rabdi", "Kesar Angoor Dry Fruit Rabdi", "Red Velvet Rabdi", "Caramel Carnival", "Biscoff Blast"] },
 ];
-
-const PRODUCTS = [
-  { id: "thabdi-penda", cat: "penda", name: "Thabdi Penda", text: "Our famous penda, topped with pista.", unit: "weight", price: null },
-  { id: "kesar-penda", cat: "penda", name: "Kesar Penda", text: "Saffron penda finished with almond.", unit: "weight", price: null },
-  { id: "milk-peda", cat: "penda", name: "Special Milk Peda", text: "Pure milk, traditional milky flavour.", unit: "weight", price: null },
-  { id: "kaju-katli", cat: "kaju", name: "Kaju Katli", text: "Cashew katli with less sugar.", unit: "weight", price: null },
-  { id: "kesar-kaju-katli", cat: "kaju", name: "Kesar Kaju Katli", text: "Cashew katli with saffron.", unit: "weight", price: null },
-  { id: "kaju-exotica", cat: "kaju", name: "Kaju Exotica", text: "Soft cashew squares with nuts through them.", unit: "weight", price: null },
-  { id: "kaju-honey", cat: "kaju", name: "Kaju Honey", text: "Cashew rounds topped with chopped nuts.", unit: "weight", price: null },
-  { id: "kaju-kesar-jalebi", cat: "kaju", name: "Kaju Kesar Jalebi", text: "Cashew and saffron in a jalebi swirl.", unit: "weight", price: null },
-  { id: "anjeer-cutlet", cat: "dryfruit", name: "Dryfruit Anjeer Cutlet", text: "Fig and dryfruit, cut in diamonds.", unit: "weight", price: null },
-  { id: "anjeer-katli", cat: "dryfruit", name: "Anjeer Katli", text: "Pure milk and rich anjeer crush.", unit: "weight", price: null },
-  { id: "dryfruit-katli", cat: "dryfruit", name: "Dryfruit Katli", text: "Pure milk with dryfruit and jelly.", unit: "weight", price: null },
-  { id: "dryfruit-roll", cat: "dryfruit", name: "Dryfruit Roll", text: "Pure milk with crunchy nuts.", unit: "weight", price: null },
-  { id: "nutty-roll", cat: "dryfruit", name: "Nutty Roll", text: "Premium dryfruit with white chocolate.", unit: "weight", price: null },
-  { id: "pista-truffle", cat: "fusion", name: "Pista Truffle", text: "Real milk, white chocolate and pista.", unit: "weight", price: null },
-  { id: "choco-marble", cat: "fusion", name: "Choco Marble", text: "Nut-filled bars with a marbled chocolate top.", unit: "weight", price: null },
-  { id: "biscoff-crunch", cat: "fusion", name: "Biscoff Crunch", text: "Biscoff-coated bites with a creamy centre.", unit: "weight", price: null },
-  { id: "biscoff-exotica", cat: "fusion", name: "Biscoff Exotica", text: "Milky, creamy flavour with Biscoff biscuits.", unit: "weight", price: null },
-  { id: "cookie-exotica", cat: "fusion", name: "Cookie Exotica", text: "Milk sweet with chocolate cookie pieces.", unit: "weight", price: null },
-  { id: "bombay-halwa", cat: "assorted", name: "Bombay Halwa", text: "Four flavours in one box, in pure desi ghee.", unit: "weight", price: null },
-  { id: "mix-sweets", cat: "assorted", name: "Mix Sweets", text: "A box from our premium range.", unit: "weight", price: null },
-  { id: "gulkand-plaza", cat: "chilled", name: "Gulkand Plaza", text: "A rose-infused chena delight.", unit: "piece", price: null },
-  { id: "badam-shake", cat: "chilled", name: "Badam Shake", text: "A custard and almond delight.", unit: "piece", price: null },
-];
+const BY_PIECE = ["Badam Shake"];
+const PRICES = {};
