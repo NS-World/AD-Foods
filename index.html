@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<title>Aaradhana Dairy Farm</title>
+<meta name="claude:search" content="A sweet shop website with a photo catalogue of penda, kaju katli, dryfruit and fusion mithai. Visitors filter or search sweets, add them to an order list with weight and quantity, and send the list on WhatsApp. Deep maroon and white with large product photos.">
+<meta name="description" content="Penda, kaju katli, dryfruit sweets and gift boxes from Aaradhana Dairy Farm, since 1999. See the full range and order on WhatsApp.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#74101d">
+<meta property="og:title" content="Aaradhana Dairy Farm">
+<meta property="og:description" content="Traditional and fusion sweets since 1999. Order on WhatsApp.">
+<link rel="preload" href="fonts/rasa-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="#top"><img src="images/logo.png" width="381" height="191" alt="Aaradhana Dairy Farm"></a>
+  <nav><a href="#sweets">Sweets</a><a href="#gifts">Gift boxes</a><a href="#order">How to order</a></nav>
+  <button class="btn" id="open-list" type="button">Order list <b id="count">0</b></button>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div>
+    <h1>Taste of the traditions, since 1999</h1>
+    <p>Penda, kaju katli, dryfruit sweets and new favourites. Choose what you like and send your order on WhatsApp.</p>
+    <a class="btn gold" href="#sweets">See all sweets</a>
+  </div>
+  <img src="images/hero.webp" alt="Brass tray of kaju katli, kesar penda and dryfruit sweets beside an Aaradhana gift box">
+</section>
+
+<section id="sweets" class="wrap">
+  <div class="bar">
+    <h2>Our sweets</h2>
+    <input id="search" type="search" placeholder="Search sweets" aria-label="Search sweets">
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Filter by type"></div>
+  <ul class="grid" id="grid"></ul>
+  <p id="none" hidden>No sweet matches that search.</p>
+</section>
+
+<section id="gifts" class="gifts">
+  <div class="wrap">
+    <div class="intro">
+      <h2>Boxes for festivals and family</h2>
+      <p>Send us the occasion and how many boxes you need. We will reply on WhatsApp with options.</p>
+      <a class="btn gold" id="gift-link" href="#order" target="_blank" rel="noopener">Ask about gift boxes</a>
+    </div>
+    <div class="photos">
+      <img src="images/gift-festive.webp" loading="lazy" alt="Open gift box filled with rows of assorted sweets">
+      <img src="images/gift-premium.webp" loading="lazy" alt="Premium Quality Sweets box with a tray of four kinds of sweets">
+      <img src="images/gift-navratri.webp" loading="lazy" alt="Sweet box with bowls of gulab jamun and milk desserts">
+    </div>
+  </div>
+</section>
+
+<section id="order" class="wrap how">
+  <h2>How to order</h2>
+  <ol>
+    <li><h3>Make your list</h3><p>Add sweets and choose the weight and quantity.</p></li>
+    <li><h3>Send it on WhatsApp</h3><p>Your list opens as a ready message. Check it and press send.</p></li>
+    <li><h3>We confirm</h3><p>We reply with the price, availability and pickup or delivery details.</p></li>
+  </ol>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><h2>Aaradhana Dairy Farm</h2><p>Traditional sweets since 1999</p></div>
+    <address id="contact"></address>
+  </div>
+</footer>
+
+<dialog id="list" aria-labelledby="list-title">
+  <div class="bar"><h2 id="list-title">Your order list</h2><button type="button" class="x" id="close-list" aria-label="Close order list">×</button></div>
+  <ul id="items"></ul>
+  <p id="empty">Your list is empty. Add a sweet to begin.</p>
+  <div id="send">
+    <label>Your name <input id="who" autocomplete="name"></label>
+    <label>Note <textarea id="note" rows="2" placeholder="Date needed, pickup or delivery"></textarea></label>
+    <a class="btn wa" id="wa" target="_blank" rel="noopener" href="#order">Send on WhatsApp</a>
+    <button type="button" class="plain" id="clear">Clear list</button>
+  </div>
+</dialog>
+
+<script src="js/config.js"></script>
+<script src="js/products.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
