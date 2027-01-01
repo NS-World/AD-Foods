@@ -4,6 +4,7 @@ from mathutils import Vector, noise, Euler, Matrix
 pi, sin, cos = math.pi, math.sin, math.cos
 argv = sys.argv[1:]
 SCENE, FR, OUT = argv[0], argv[1], argv[2]
+HERE = os.path.dirname(os.path.abspath(__file__))
 W, H, SPP = int(os.environ.get('W', 640)), int(os.environ.get('H', 360)), int(os.environ.get('SPP', 32))
 N = int(os.environ.get('N', 40))
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -202,111 +203,137 @@ def scatter(mesh, m, n, r0, r1, s, z=.14, avoid=None):
     for i in range(n):
         a, r = R(0, 2 * pi), R(r0, r1); obj(mesh, m, (cos(a) * r, sin(a) * r, z * s), (pi / 2 + R(-.1, .1), R(0, 6), R(0, 6)), s * R(.85, 1.1))
 
-# ---------- studio ----------
-bpy.ops.mesh.primitive_plane_add(size=120); fl = bpy.context.object; fl.data.materials.append(M['floor'])
-wd = bpy.data.worlds.new('w'); S.world = wd; wd.use_nodes = True; wd.node_tree.nodes['Background'].inputs[0].default_value = (.05, .006, .009, 1); wd.node_tree.nodes['Background'].inputs[1].default_value = .55
-def area(loc, tgt, size, e, c=(1, 1, 1), sy=None):
-    L = bpy.data.lights.new('a', 'AREA'); L.energy = e; L.color = c; L.size = size
+# ---------- studio: the page supplies the background, so scenes are rendered on transparency with a shadow ----------
+M['clay'] = mat('clay', (.36, .12, .045), .75, var=(.46, .17, .07), scale=3, bump=.02, bscale=12)
+M['cream'] = mat('cream', (.95, .62, .5), .22, sss=.4, sssr=(1, .5, .35), var=(.97, .7, .58), scale=1.2, coat=.35)
+M['chena'] = mat('chena', (.95, .84, .7), .4, sss=.4, var=(.96, .72, .68), scale=3, bump=.02, bscale=7)
+M['carton'] = mat('carton', (.9, .8, .62), .62, var=(.92, .83, .66), scale=30, bump=.0015, bscale=60)
+M['inlay'] = mat('inlay', (.8, .5, .16), .3, 1, rvar=.05)
+BACK = dict(thali=(.17, .006, .012), penda=(.88, .37, .011), katri=(.004, .09, .13), truffle=(.11, .21, .018), gulkand=(.87, .37, .43), box=(.007, .05, .145), trip=(.9, .6, .2), decor=(.5, .2, .1))[SCENE]
+bpy.ops.mesh.primitive_plane_add(size=200); fl = bpy.context.object; fl.is_shadow_catcher = True
+wd = bpy.data.worlds.new('w'); S.world = wd; wd.use_nodes = True; wn, wl = wd.node_tree.nodes, wd.node_tree.links
+# the room: soft cream ceiling, page colour around and below, so that metal picks up the page colour
+wt = wn.new('ShaderNodeTexCoord'); ws = wn.new('ShaderNodeSeparateXYZ'); wr = wn.new('ShaderNodeValToRGB'); wl.new(wt.outputs['Generated'], ws.inputs[0]); wl.new(ws.outputs['Z'], wr.inputs['Fac']); wl.new(wr.outputs[0], wn['Background'].inputs[0])
+e = wr.color_ramp.elements; e[0].position = .05; e[0].color = (*[.25 * c + .03 for c in BACK], 1); e[1].position = .75; e[1].color = (1, .9, .78, 1)
+wn['Background'].inputs[1].default_value = float(os.environ.get('WL', .42))
+def area(loc, tgt, size, en, c=(1, 1, 1), sy=None):
+    L = bpy.data.lights.new('a', 'AREA'); L.energy = en; L.color = c; L.size = size
     if sy: L.shape = 'RECTANGLE'; L.size_y = sy
     o = bpy.data.objects.new('a', L); S.collection.objects.link(o); o.location = loc; o.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); return o
-area((-5, 6, 8), (0, 0, .5), 5, 1500, (1, .86, .68)); area((7, 3, 4), (0, 0, .8), 1.2, 420, (1, .72, .45), 5); area((-3, -9, 9), (0, 0, .8), 5, 900, (1, .9, .8))
-cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); S.collection.objects.link(co); S.camera = co; cam.dof.use_dof = True
-def shoot(az, el, d, tgt, lens=62, f=1.6, focus=None):
+if SCENE != 'trip': area((-6, -4, 10), (0, 0, .5), 2.6, 1900, (1, .93, .82)); area((7, 3, 5), (0, 0, .8), 1.5, 700, (1, .84, .62), 5); area((-4, 8, 6), (0, 0, 1), 4, 700, (1, .9, .8))
+cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); S.collection.objects.link(co); S.camera = co
+def shoot(az, el, d, tgt, lens, f=None, focus=None):
     az, el = math.radians(az), math.radians(el); t = Vector(tgt); co.location = t + Vector((sin(az) * cos(el), -cos(az) * cos(el), sin(el))) * d
-    co.rotation_euler = (t - co.location).to_track_quat('-Z', 'Y').to_euler(); cam.lens = lens; cam.dof.aperture_fstop = f / 10; cam.dof.focus_distance = (Vector(focus or tgt) - co.location).length
-
-drops = []
-def drop(o, t0, h=7, dur=.16, spin=None):
-    drops.append((o, o.location.copy(), o.rotation_euler.copy(), t0, h, dur, spin or (R(-1, 1), R(-1, 1), R(-1, 1))))
-def play(t):
-    for o, L, Ro, t0, h, dur, sp in drops:
-        k = (t - t0) / dur
-        if k < 1: z = h * (1 - cl(k) ** 2); w = 1 - cl(k)
-        else: q = (k - 1) * 2.4; z = h * .012 * abs(sin(pi * q)) * max(0, 1 - q / 2); w = .05 * max(0, 1 - q / 2)
-        o.location = L + Vector((0, 0, z)); o.rotation_euler = (Ro.x + sp[0] * w, Ro.y + sp[1] * w, Ro.z + sp[2] * w)
+    co.rotation_euler = (t - co.location).to_track_quat('-Z', 'Y').to_euler(); cam.lens = lens
+    if f: cam.dof.use_dof = True; cam.dof.aperture_fstop = f / 10; cam.dof.focus_distance = (Vector(focus or tgt) - co.location).length
 ring = lambda n, r, a0=0: [(cos(a0 + i / n * 2 * pi) * r, sin(a0 + i / n * 2 * pi) * r, a0 + i / n * 2 * pi) for i in range(n)]
+def nutty(loc, s=1, rot=(0, 0, 0), parent=None):
+    o = truffle(loc, s, rot, parent, 300); o.scale = (s * 1.25, s * .78, s * .74); return o
+one = lambda mesh, m: obj(mesh, m)
 
+# ---------- plates: u runs from -0.42 (sweets arrive) through 0 (settled) to 0.9 (they fly apart) ----------
+parts = []; turn = empty()
+def put(o, d=None, far=1, loose=False):
+    o.parent = turn; x, y, z = o.location; v = Vector((x, y, 0)); v = (v.normalized() if v.length > .01 else Vector((0, 0, 0))) * R(1, 2.4) * far; v.z = R(.8, 2.6) * far
+    base = d == 0; v = Vector((0, 0, .6)) if base else v
+    parts.append((o, o.location.copy(), o.rotation_euler.copy(), o.scale.copy(), v, [0, 0, 0] if base else [R(-3, 3) for _ in '123'], R(0, .6) if d is None else d, loose, R(0, 6))); return o
+def floating(items):
+    k = 0; n = sum(i[2] for i in items)
+    for mesh, m, c, s in items:
+        for _ in range(c):
+            a = k * 2.4 + R(-.3, .3); k += 1; r = R(2.5, 3.9); put(obj(mesh, m, (cos(a) * r, sin(a) * r * .8, R(.9, 3.7)), (R(0, 6), R(0, 6), R(0, 6)), s * R(.85, 1.2)), loose=True)
+def plates(u, last=False):
+    enter = cl((u + .42) / (.9 if last else .42)); leave = 0 if last else cl((u - .45) / .45); x = leave * leave; turn.rotation_euler.z = -.35 + u * .9
+    for o, L, Ro, Sc, v, sp, d, loose, ph in parts:
+        e = 1 - (1 - cl(enter * 1.6 - d)) ** 3; w = (1 - e) * .8 + x * 1.2; f = u * 1.3 if loose else 0
+        o.location = L + v * x * 1.5 + Vector((0, 0, 6.5 * (1 - e) + (sin(u * 4 + ph) * .13 if loose else 0))); o.rotation_euler = [Ro[i] + sp[i] * (w + f * .4) for i in range(3)]
+        o.scale = Sc * max(.001, min(1, e * 3) * (1 - cl((leave - .5) / .5)))
+    shoot(0, 25, 15.4, (0, 0, 1.45), 62, 3.2, (0, -1, .9)); return enter
 def s_thali():
-    thali()
-    for i, (x, y, a) in enumerate(ring(10, 2.05, .2)):
-        [lambda: penda((x, y, .3), .57), lambda: kesar((x, y, .33), .55, (0, 0, a)), lambda: truffle((x, y, .58), .53, (a, 1, 0), n=300)][i % 3 if i < 9 else 1]()
-    for x, y, a in ring(6, .82): katri((x, y, .17), .74, (0, 0, a))
-    for x, y, a in ring(4, .5, .5): katri((x, y, .42), .74, (.03, .04, a))
-    katri((0, 0, .68), .74, (0, 0, .5))
-    diya((-3.5, 2.6, 0), .9); diya((3.9, 1.9, 0), .75); diya((1.5, 4.3, 0), .7)
-    marigold((-3.3, -1.5, .05), .75, (.1, .1, 0)); marigold((3.5, -1.0, .05), .62, (-.1, .1, 1)); marigold((-4.4, .6, .05), .6); marigold((3.1, 3.4, .05), .7)
-    scatter(PISTA, 'pista', 12, 3.3, 5, .7); scatter(ALMOND, 'almond', 7, 3.3, 5, .6); scatter(RP, None, 16, 3.3, 5.5, .8, .05)
-    return lambda t: shoot(lerp(-34, 16, sm(t)), lerp(13, 36, sm(t)), lerp(9.5, 15.5, sm(t)), (0, 0, lerp(.5, .2, t)), 62, lerp(1.3, 2.6, t), (0, -1.2, .5))
+    put(thali(3.1), 0, .2)
+    for i, (x, y, a) in enumerate(ring(10, 2.08, .3)): put([lambda: penda((x, y, .32), .57), lambda: truffle((x, y, .6), .53, (a, 1, 0), n=300), lambda: kesar((x, y, .35), .55, (0, 0, a)), lambda: nutty((x, y, .5), .5, (0, 0, a))][i % 4]())
+    for x, y, a in ring(6, .8): put(katri((x, y, .2), .74, (0, 0, a)))
+    for x, y, a in ring(4, .5, .5): put(katri((x, y, .46), .74, (.03, .04, a)))
+    put(katri((0, 0, .72), .74, (0, 0, .5)), .6)
+    put(marigold((-3.2, -2, .08), .75, (.1, .1, 0))); put(marigold((3.3, -1.7, .08), .62, (-.1, .1, 1)))
+    floating([(ALMOND, 'almond', 5, .6), (CASHEW, 'cashew', 4, .6), (PISTA, 'pista', 7, .75), (RP, None, 7, .7)]); return plates
 def s_penda():
-    thali(2.5)
-    for i, (x, y, a) in enumerate(ring(6, 1.38, .3)): drop(penda((x, y, .4), .72, (0, 0, a)), -.35 + i * .01)
-    for i, (x, y, z) in enumerate([(0.05, 0, .42), (-.05, .05, 1.07), (.08, 0, 1.73), (0, -.03, 2.38)]): drop(penda((x, y, z), .8, (R(-.05, .05), R(-.05, .05), 0)), [-.3, .02, .2, .38][i], 6)
-    for i in range(46):
-        a, r = R(0, 2 * pi), R(1.9, 4.6) ; on = r < 2.35; o = obj(PISTA, 'pista', (cos(a) * r, sin(a) * r, .14 if on else .1), (pi / 2, R(0, 6), R(0, 6)), R(.6, .85)); drop(o, R(.3, .74), 6, .16, (R(-6, 6), R(-6, 6), R(-6, 6)))
-    diya((-3.6, 3, 0), .8); diya((3.4, 3.4, 0), .7)
-    return lambda t: (play(t), shoot(lerp(-30, 24, t), lerp(9, 24, sm(t)), lerp(11.5, 14.2, sm(t)), (0, 0, lerp(1.15, 1.3, t)), 62, lerp(1.4, 2.2, t), (0, -.7, 1)))
+    put(thali(2.4), 0, .2)
+    for x, y, a in ring(6, 1.32, .5): put(penda((x, y, .4), .72, (0, 0, a)))
+    for i, (x, y, z, t) in enumerate([(0, .05, 1.0, .06), (.1, 0, 1.78, -.16), (-.1, .05, 2.62, .24)]): put(penda((x, y, z), .84 - i * .04, (t, t * .7, i * 2)), .35 + i * .12)
+    floating([(PISTA, 'pista', 14, .85), (ALMOND, 'almond', 4, .55), (RP, None, 4, .6)]); return plates
 def s_katri():
-    thali(2.9); z = .18; n = 0
-    for c, r in ((9, 1.72), (7, 1.18), (5, .68)):
-        for x, y, a in ring(c, r, c * .2): drop(katri((x, y, z), .84, (0, .09, a)), -.3 + n * .035, 6, .15, (R(-.6, .6), R(-.6, .6), R(-.5, .5))); n += 1
-        z += .3
-    drop(katri((0, 0, z + .02), .84, (0, 0, .5)), .5, 6)
-    for i in range(20): a, r = R(0, 6.3), R(3.1, 4.8); drop(obj(CASHEW, 'cashew', (cos(a) * r, sin(a) * r, .14), (pi / 2, R(0, 6), R(0, 6)), R(.6, .8)), R(.2, .7), 6, .16, (R(-5, 5), R(-5, 5), R(-5, 5)))
-    for i in range(26): a, r = R(0, 6.3), R(.2, 2); s = strand((cos(a) * r, sin(a) * r, .36 + .34 * max(0, 2 - r)), R(0, 6), None, .9); drop(s, R(.55, .8), 5, .18)
-    diya((-3.9, 2.8, 0), .8); diya((3.7, 3, 0), .7)
-    return lambda t: (play(t), shoot(lerp(36, -22, t), lerp(38, 21, sm(t)), lerp(15.5, 11.8, sm(t)), (0, 0, lerp(.3, .55, t)), 62, lerp(2.4, 1.4, t), (0, -1.2, .6)))
+    put(thali(2.8), 0, .2); z = .2
+    for c, r in ((9, 1.7), (7, 1.16), (5, .68)):
+        for x, y, a in ring(c, r, c * .2): put(katri((x, y, z), .86, (0, .1, a)))
+        z += .32
+    put(katri((0, 0, z + .03), .86, (0, 0, .5)), .6); put(katri((.15, -.1, z + 1.1), .86, (.75, .35, .6)), .6, 1, True)
+    floating([(CASHEW, 'cashew', 13, .8), (ALMOND, 'almond', 3, .55)])
+    for i in range(8): a = i * 2.4; s = strand((cos(a) * 2.6, sin(a) * 2, R(1, 3)), a, None, 1.4); put(s, loose=True)
+    return plates
 def s_truffle():
-    thali(2.5)
-    for i, (x, y, a) in enumerate(ring(7, 1.5)): drop(truffle((x, y, .69), .64, (a, a, 0)), -.3)
-    drop(truffle((0, 0, .69), .64), -.3)
-    for i, (x, y, a) in enumerate(ring(3, .74, .4)): drop(truffle((x, y, 1.66), .64, (a, 1, a)), .03 + i * .1, 6)
-    drop(truffle((0, 0, 2.66), .66, (1, 0, 1)), .42, 6)
-    for i in range(60): a, r = R(0, 6.3), R(2.7, 4.8); drop(obj(random.choice([PISTA, CHIP[0], CHIP[1]]), None, (cos(a) * r, sin(a) * r, .09), (pi / 2, R(0, 6), R(0, 6)), R(.6, .8)), R(.25, .74), 6, .16, (R(-6, 6), R(-6, 6), R(-6, 6)))
-    for o in S.objects:
-        if o.data == PISTA: pass
-    for o in S.objects:
-        if o.data in CHIP and not o.parent: o.scale = (.13,) * 3; o.location.z = .05
-    for d in drops:
-        if d[0].data in CHIP: d[1].z = .05
-    diya((-3.6, 3, 0), .8); diya((3.5, 3.3, 0), .7)
-    return lambda t: (play(t), shoot(lerp(-26, 30, t), lerp(26, 14, sm(t)), lerp(13.5, 11, sm(t)), (0, 0, lerp(.9, 1.35, t)), 62, lerp(2.2, 1.5, t), (0, -1, 1)))
-def s_box():
-    bw, bd, bh, th = 6, 4.5, 1.15, .07
-    def slab(w, d, h, loc, m, par=None, bev=.03):
-        bpy.ops.mesh.primitive_cube_add(size=1); o = bpy.context.object; o.data.transform(Matrix.Diagonal((w, d, h, 1))); o.location = loc; o.data.materials.append(M[m]); b = o.modifiers.new('b', 'BEVEL'); b.width = bev; b.segments = 3; o.parent = par; return o
-    slab(bw, bd, .08, (0, 0, .05), 'gold')
-    for q in (-1, 1): slab(bw + th, th, bh, (0, q * bd / 2, bh / 2), 'card'); slab(th, bd, bh, (q * bw / 2, 0, bh / 2), 'card')
-    for i in (1, 2, 3): slab(.035, bd - .1, .6, (-bw / 2 + i * bw / 4, 0, .36), 'gold', bev=.01)
-    for i in (1, 2): slab(bw - .1, .035, .6, (0, -bd / 2 + i * bd / 3, .36), 'gold', bev=.01)
-    k = [penda, katri, truffle, kesar]
-    for j in range(3):
-        for i in range(4):
-            f = k[(i + j * 2 + (j == 1)) % 4]; x, y = -bw / 2 + (i + .5) * bw / 4, -bd / 2 + (j + .5) * bd / 3
-            f((x, y, {penda: .36, katri: .26, truffle: .6, kesar: .4}[f]), {penda: .62, katri: .74, truffle: .5, kesar: .6}[f], (0, 0, .5 if f is katri else R(0, 6)))
-    h = empty((0, bd / 2 + .03, bh + .01)); slab(bw + .2, bd + .2, .09, (0, -bd / 2 - .03, .05), 'card', h); slab(bw - .1, bd - .1, .02, (0, -bd / 2 - .03, -.005), 'gold', h)
-    # gold foil on the lid: frame and the wordmark
-    for q in (-1, 1): slab(bw - .5, .03, .012, (0, -bd / 2 - .03 + q * (bd / 2 - .28), .098), 'foil', h, .003); slab(.03, bd - .53, .012, (q * (bw / 2 - .25), -bd / 2 - .03, .098), 'foil', h, .003)
-    if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logo-outline.svg') ):
-        bpy.ops.import_curve.svg(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logo-outline.svg') ); cs = [o for o in S.objects if o.type == 'CURVE' and o.data.name.startswith(('path', 'Curve', 'mark'))]
-        pts = [o.matrix_world @ Vector(c) for o in cs for c in o.bound_box]; lo = Vector((min(p.x for p in pts), min(p.y for p in pts), 0)); hi = Vector((max(p.x for p in pts), max(p.y for p in pts), 0)); s = 3.4 / (hi.x - lo.x); mid = (lo + hi) / 2
-        g = empty((0, -bd / 2 - .03, .098), (0, 0, 0), s, h)
-        for o in cs: o.data.materials.clear(); o.data.materials.append(M['foil']); o.data.extrude = .004 / s; mw = o.matrix_world.copy(); o.parent = g; o.location = mw.translation - mid
-    diya((-4.4, 2.6, 0), .9); diya((4.6, 1.8, 0), .8); marigold((-4.1, -1.3, .05), .7, (.1, .1, 0)); marigold((4.1, -1.5, .05), .6, (.1, -.1, 1)); scatter(RP, None, 14, 3.9, 5.6, .8, .05); scatter(PISTA, 'pista', 8, 3.9, 5.4, .7)
-    def f(t):
-        h.rotation_euler.x = -math.radians(112) * sm((t - .16) / .62)
-        shoot(lerp(-40, -14, sm(t)), lerp(27, 41, sm(t)), lerp(17.5, 15.8, sm(t)), (0, lerp(0, .2, t), .5), 62, 2.6, (0, -1, .9))
+    put(thali(2.4), 0, .2)
+    for x, y, a in ring(6, 1.35): put(truffle((x, y, .7), .68, (a, a, 0)))
+    for x, y, a in ring(3, .66, .4): put(truffle((x, y, 1.66), .68, (a, 1, a)))
+    put(truffle((0, 0, 2.62), .7, (1, 0, 1)), .6, 1)
+    floating([(PISTA, 'pista', 18, .9), (ALMOND, 'almond', 3, .55)]); return plates
+def s_gulkand():
+    o = obj(lathe('bowl', [(0, .12), (1.1, .14), (1.85, .7), (2.1, 1.5), (2.0, 2.05), (2.12, 2.2), (2.24, 2.12), (2.24, 1.5), (1.98, .55), (1.25, .02), (1.1, -.01), (0, -.01)]), 'clay'); put(o, 0, .2)
+    top = ico('top', 6, lambda v: Vector((v.x, v.y, v.z * .05 + .012 * noise.noise(Vector((v.x * 3, v.y * 3, 2)))))); liq = obj(top, 'cream', parent=turn)
+    st = ico('stream', 5, lambda v: Vector((v.x * .2 * (1 + .25 * noise.noise(Vector((0, 0, v.z * 5)))) + .05 * sin(v.z * 5), v.y * .2, v.z)) if abs(v.z) < .97 else Vector((v.x * .2, v.y * .2, v.z))); pour = obj(st, 'cream', parent=turn); T = []
+    for i in range(7): a = i * 2.4 + .6; r = .45 + 1.0 * math.sqrt(i / 7); q = obj(BALL, 'chena', (cos(a) * r, sin(a) * r, 0), (0, 0, a), .36, turn); q.scale = (.38, .38, .26); T.append((q, .0, .68))
+    for i in range(34):
+        a = i * 2.4; r = .2 + 1.45 * math.sqrt(i / 34); k = i % 3; q = obj([RP, PISTA, SLIVER][k], [None, 'pista', None][k], (cos(a) * r, sin(a) * r, 0), (0, R(-.1, .2), R(0, 6)) if k == 0 else (pi / 2, R(-.2, .2), R(0, 6)), [.72, .55, .55][k], turn); T.append((q, .07, R(.72, .88)))
+    floating([(RP, None, 16, .9), (PISTA, 'pista', 7, .8), (ALMOND, 'almond', 3, .55)])
+    def f(u):
+        e = plates(u, True); lv = .4 + 1.35 * sm(e); liq.location.z = lv; liq.scale = [1.2 + .8 * sm(e * 1.5)] * 2 + [1]; liq.hide_render = e < .28
+        th = sm((e - .25) * 6); pour.hide_render = th < .02; pour.location = (-.55, .35, lv + 4.5); pour.scale = (max(.01, th), max(.01, th), 4.5)
+        for q, h, at in T: k = 1 - (1 - cl((e - at) * 8)) ** 3; q.hide_render = k <= 0; q.location.z = lv + h + 3 * (1 - k)
     return f
-pose = dict(thali=s_thali, penda=s_penda, katri=s_katri, truffle=s_truffle, box=s_box)[SCENE]()
-
+# ---------- the gift box ----------
+bw, bd, bh = 6.2, 4.7, 1.05
+def slab(w, d, h, loc, m, par=None, bev=.03):
+    bpy.ops.mesh.primitive_cube_add(size=1); o = bpy.context.object; o.data.transform(Matrix.Diagonal((w, d, h, 1))); o.location = loc; o.data.materials.append(M[m]); b = o.modifiers.new('b', 'BEVEL'); b.width = bev; b.segments = 3; o.parent = par; return o
+KIND = {'penda': (penda, .36, .64), 'kesar': (kesar, .4, .64), 'katri': (katri, .27, .74), 'truffle': (truffle, .62, .52), 'nutty': (nutty, .5, .5)}
+def s_box():   # frames 0-23: the lid opens. 24-28: every slot holds one kind. 29-33: the same sweets alone, for the drop.
+    B = []
+    B.append(slab(bw, bd, .1, (0, 0, .05), 'inlay'))
+    for q in (-1, 1): B.append(slab(bw + .1, .1, bh, (0, q * bd / 2, bh / 2), 'carton')); B.append(slab(.1, bd, bh, (q * bw / 2, 0, bh / 2), 'carton'))
+    for i in (1, 2, 3): B.append(slab(.045, bd - .1, .62, (-bw / 2 + i * bw / 4, 0, .36), 'inlay', bev=.01))
+    for i in (1, 2): B.append(slab(bw - .1, .045, .62, (0, -bd / 2 + i * bd / 3, .36), 'inlay', bev=.01))
+    h = empty((0, bd / 2, bh + .01)); B.append(slab(bw + .14, bd + .14, .12, (0, -bd / 2, .06), 'carton', h)); B.append(slab(bw - .1, bd - .1, .02, (0, -bd / 2, -.006), 'inlay', h))
+    bpy.ops.mesh.primitive_plane_add(size=1); a = bpy.context.object; a.scale = (bw, bd, 1); a.location = (0, -bd / 2, .1215); a.parent = h; m = mat('art', (1, 1, 1), .55); t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(HERE + '/lid.png'); m.node_tree.links.new(t.outputs[0], m.node_tree.nodes['Principled BSDF'].inputs['Base Color']); a.data.materials.append(m); B.append(a)
+    sets = []
+    for name, (f, lift, s) in KIND.items():
+        c = []
+        for i in range(12):
+            o = f((-bw / 2 + (i % 4 + .5) * bw / 4, bd / 2 - (i // 4 + .5) * bd / 3, lift), s, (0, 0, .5 if name == 'katri' else .3 if name == 'nutty' else i * 1.7)); c += [o, *o.children_recursive]
+        sets.append(c)
+    def f(i):
+        op = 1 if i > 23 else i / 23; h.rotation_euler.x = -math.radians(110) * sm(op); shoot(lerp(-44, -20, sm(op)), 44, 25.5, (.1, .3, 1.75), 62)
+        for k, c in enumerate(sets):
+            for o in c: o.hide_render = not (i > 23 and (i - 24) % 5 == k)
+        for o in B: o.hide_render = i > 28
+        fl.hide_render = i > 28
+    return f
+if SCENE == 'trip': exec(open(HERE + '/trip.py').read())
+def s_decor():   # 0 marigold, 1 diya, 2 rose petal: small pictures for the festival look
+    fl.hide_render = True; k = [marigold((0, 0, 0), 1.0), diya((0, 0, 0), .8), obj(RP, None, (0, -.3, .1), (.5, 0, .3), 1.3)]
+    def f(i):
+        for j, o in enumerate(k):
+            for q in [o, *o.children_recursive]: q.hide_render = i != j
+        shoot(0, [84, 24, 62][i], 12, [(0, 0, .1), (.05, 0, .42), (0, 0, .15)][i], [225, 290, 330][i])
+    return f
+pose = dict(decor=s_decor, thali=s_thali, penda=s_penda, katri=s_katri, truffle=s_truffle, gulkand=s_gulkand, box=s_box).get(SCENE, lambda: s_trip())()
 print('BUILT', time.process_time(), flush=True)
 S.render.engine = 'CYCLES'; c = S.cycles; c.device = 'CPU'; c.samples = SPP; c.use_adaptive_sampling = True; c.adaptive_threshold = .04; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 4; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transparent_max_bounces = 4; c.min_light_bounces = 0; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 6
-S.render.use_persistent_data = True; S.render.resolution_x, S.render.resolution_y = W, H; S.render.threads_mode = 'FIXED'; S.render.threads = int(os.environ.get('TH', 4))
-S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Punchy'; S.view_settings.exposure = float(os.environ.get('EV', .6))
-S.render.image_settings.file_format = 'PNG'
+S.render.film_transparent = True; S.render.use_persistent_data = True; S.render.resolution_x, S.render.resolution_y = W, H; S.render.threads_mode = 'FIXED'; S.render.threads = int(os.environ.get('TH', 4))
+S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Punchy'; S.view_settings.exposure = .55 if SCENE == 'trip' else .25
+S.render.image_settings.file_format = 'PNG'; S.render.image_settings.color_mode = 'RGBA'
 fr = range(N) if FR == 'all' else [int(x) for x in FR.split(',')]
 for i in fr:
     p = f'{OUT}/{SCENE}-{i:02d}.png'
     if FR == 'all' and os.path.exists(p): continue
-    t0 = time.time(); pose(i / (N - 1))
+    t0 = time.time(); pose(i if SCENE in ('box', 'trip', 'decor') else lerp(-.42, .55 if SCENE == 'gulkand' else .9, i / (N - 1)))
     for k, L in enumerate(FL): L.energy = L.energy
     S.render.filepath = p; bpy.ops.render.render(write_still=True); print('FRAME', p, round(time.time() - t0, 1), flush=True)

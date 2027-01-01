@@ -1,6 +1,6 @@
 # AD Foods
 
-Aaradhana Dairy Products and Foods business website: a short, cinematic site with realistic 3D scenes, a few premium sweets, and ordering by WhatsApp or phone. Staff change the details themselves in a small portal.
+Aaradhana Dairy Products and Foods business website: realistic 3D scenes that follow the scroll, a few premium sweets, a gift box to fill, and ordering by WhatsApp or phone. Staff change the number, email, sweets and festival looks themselves in a small portal.
 
 ## Put it live
 
@@ -15,22 +15,28 @@ Use HTTPS, so that the staff password is not sent in the clear.
 
 When you upload a new version, keep `data/site.json` and `staff/private/` on the server. They hold the staff's changes and the account. If the password is lost, delete `staff/private/account.php` and repeat step 3.
 
+## Festivals
+
+On its dates a festival gives the site a greeting, decorations and a colour. Staff set this under Festivals in the portal: the dates, whether they repeat every year, the greeting and the button. Dates that follow the moon (Holi, Raksha Bandhan, Janmashtami, Navratri, Diwali) are filled in for 2027 and need new dates each year.
+
+To see one at any time, add `?festival=diwali` to the address. `?festival=off` shows the normal site.
+
 ## Files
 
 - `data/default.json`: starting details. To add a sweet, copy a line and put its photo in `images/<id>.webp`.
 - `staff/`: the staff portal.
-- `js/film.js`: plays the 3D scenes while scrolling.
-- `frames/`: the rendered scenes.
+- `js/app.js`: sweets, order list and contact details. `js/festival.js`: festival looks. `js/stage.js`: plays the 3D scenes.
+- `frames/`: the rendered scenes. Files ending in `-small` are for phones.
 - `images/logo.svg`, `logo-on-light.svg`, `icon.svg`, `favicon.svg`: the logo and icons.
 
 To run it on your computer: `php -S localhost:8000`
 
 ## Change a 3D scene
 
-The scenes are modelled in code and rendered with Blender (`pip install bpy==4.5.18 pillow`, Python 3.11, and ffmpeg):
+The scenes are modelled in code and rendered with Blender (`pip install bpy==4.5.18 pillow numpy`, Python 3.11, and ffmpeg):
 
-    mkdir -p renders/full
-    W=1280 H=720 SPP=7 N=24 python tools/render_scenes.py thali all renders/full
-    RENDERS=renders python tools/make_frames.py thali
+    mkdir -p renders
+    W=960 H=860 SPP=7 N=30 python tools/render_scenes.py penda all renders
+    python tools/make_frames.py penda
 
-Scenes and their `N`: thali 24, box 28, penda 32, katri 32. One image takes about half a minute on a 4-core computer.
+Scenes: thali, penda, katri, truffle and gulkand as above; box with `W=1000 H=900 SPP=10 N=34`; trip with `W=4200 H=2600 SPP=8 N=3`; decor with `W=300 H=300 SPP=24 N=3`. One image takes about 20 seconds on a 4-core computer.

@@ -56,7 +56,7 @@ function forgive(): void { $me = visitor(); attempts(function ($l) use ($me) { u
 function site_load(): array {
     $base = json_decode((string) file_get_contents(DATA . '/default.json'), true);
     $live = is_file(DATA . '/site.json') ? json_decode((string) file_get_contents(DATA . '/site.json'), true) : null;
-    return is_array($live) ? $live : $base;
+    return is_array($live) ? $live + $base : $base;   // parts that are new in this version come from the defaults
 }
 function field(string $name, int $max): string {
     $v = $_POST[$name] ?? '';
