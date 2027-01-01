@@ -36,7 +36,7 @@ SITE.then(site => {
   if (look.hang === "lights") deco += `<div class="hang lights">${many(12, i => `<span>${svg(120, 40, '<path d="M0 2q60 52 120 0" fill="none" stroke="#1d1410" stroke-width="2"/>')}${many(4, k => `<i style="left:${12.5 + k * 25}%;top:${4 + Math.sin((k + 0.5) / 4 * Math.PI) * 20}px;--c:${["#ffcf5a", "#ff7a6b", "#8fe0ff", "#b6f28a"][(k + i) % 4]};animation-delay:${((i + k) % 5) * -0.5}s"></i>`)}</span>`)}</div>`;
   if (look.hang === "flags") deco += `<div class="hang flags">${many(28, i => `<i style="background:${["#f28c28", "#fffaf0", "#1e8b3a"][i % 3]}"></i>`)}</div>`;
   if (look.fly) deco += look.fly.map((c, i) => `<span class="kite" style="left:${[6, 30, 52, 74, 90][i]}%;top:${[20, 11, 24, 12, 30][i]}%;width:${[54, 38, 62, 46, 56][i]}px;animation-delay:${i * -1.7}s">${kite(...c)}</span>`).join("");
-  if (look.powder) deco += ["#ffcf3d", "#1fa97a", "#2b7fd0", "#ff7a2f", "#e83e8c"].map((c, i) => `<span class="powder" style="--c:${c};left:${[-6, 78, 12, 62, 40][i]}%;top:${[14, 8, 62, 64, 4][i]}%"></span>`).join("");
+  if (look.powder) document.querySelector("#bg").innerHTML = ["#ffcf3d", "#1fa97a", "#2b7fd0", "#ff7a2f", "#e83e8c"].map((c, i) => `<span class="powder" style="--c:${c};left:${[-6, 78, 12, 62, 40][i]}%;top:${[14, 8, 62, 64, 4][i]}%"></span>`).join("");
   if (look.fall && !calm) deco += many(16, i => `<span class="fall" style="left:${rnd(i) * 100}%;--s:${0.6 + rnd(i + 40) * 0.8};animation-duration:${9 + rnd(i + 9) * 8}s;animation-delay:${-rnd(i + 20) * 17}s">${look.fall[i % look.fall.length]}</span>`);
   if (look.foot) deco += `<div class="foot">${many(3, () => real(look.foot))}</div>`;
   pin.insertAdjacentHTML("afterbegin", `<div id="deco" aria-hidden="true">${deco}</div>`);
