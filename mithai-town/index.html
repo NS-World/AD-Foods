@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mithai Town | Aaradhana Dairy Farm</title>
+<meta name="description" content="A little town in Gujarat made entirely of milk sweets. Look around and order on WhatsApp.">
+<meta name="theme-color" content="#b8d06a">
+<link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="view" aria-label="Map of Mithai Town">
+  <div id="world"><img id="day" src="img/day.webp" alt="A miniature town made of sweets: houses with kaju katri roofs, a river of milk and silver mountains" width="2700" height="1800" draggable="false"><img id="night" alt="" width="2700" height="1800" draggable="false"><div id="clouds" aria-hidden="true"><i></i><i></i><i></i></div><div id="pins"></div></div>
+</main>
+<header><a href="./" aria-label="Aaradhana Dairy Farm"><img src="../images/logo.svg" alt="" width="958" height="484"></a>
+  <div><button type="button" id="sky" aria-pressed="false">Night</button><button type="button" data-visit>Visit us</button></div></header>
+<div id="intro"><h1>Mithai Town</h1><p>Every roof, tree and mountain is a sweet. Drag to look around.</p></div>
+<section id="card" aria-live="polite" hidden><button type="button" class="x" id="shut" aria-label="Close">×</button><img alt="" id="c-img"><div><p id="c-place"></p><h2 id="c-name"></h2><p id="c-text"></p><a class="btn" id="c-go" target="_blank" rel="noopener">Order on WhatsApp</a></div></section>
+<nav id="places" aria-label="Places in town"></nav>
+<dialog id="visit" aria-labelledby="vt"><button type="button" class="x" data-close aria-label="Close">×</button><h2 id="vt">Visit us</h2>
+  <p><a class="num" data-call></a></p><p><a id="map" target="_blank" rel="noopener"></a></p><p hidden><span id="hours"></span></p><p hidden><a id="email"></a></p>
+  <p class="links"><a href="https://www.instagram.com/aradhanadairy.farm/" target="_blank" rel="noopener">Instagram</a><a href="../staff/" rel="nofollow">Staff login</a></p></dialog>
+<script src="data.js"></script>
+<script src="town.js"></script>
+</body>
+</html>

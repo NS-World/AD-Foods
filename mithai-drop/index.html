@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mithai Drop | Aaradhana Dairy Farm</title>
+<meta name="description" content="Throw sweets into the box and order them on WhatsApp. From Aaradhana Dairy Farm, Keshod.">
+<meta name="theme-color" content="#ff5a36">
+<link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <h1 id="big">Fill<br>the box</h1>
+  <div id="back" aria-hidden="true"></div>
+  <canvas id="play" aria-label="Sweets you can pick up and throw. The buttons above do the same."></canvas>
+  <section id="box" aria-label="Your box"><p id="sum" aria-live="polite">Drag a sweet in here.</p><a class="btn" id="go" target="_blank" rel="noopener" hidden>Order</a></section>
+</main>
+<header><a href="./" aria-label="Aaradhana Dairy Farm"><img src="../images/logo.svg" alt="" width="958" height="484"></a><div><button type="button" id="shake">Shake</button><button type="button" id="empty" hidden aria-label="Empty the box">Empty</button><button type="button" data-visit>Visit us</button></div></header>
+<nav id="chips" aria-label="Drop a sweet in the box"></nav>
+<p id="name" aria-hidden="true" hidden></p>
+<dialog id="visit" aria-labelledby="vt"><button type="button" class="x" data-close aria-label="Close">×</button><h2 id="vt">Visit us</h2>
+  <p><a class="num" data-call></a></p><p><a id="map" target="_blank" rel="noopener"></a></p><p hidden><span id="hours"></span></p><p hidden><a id="email"></a></p>
+  <p class="links"><a href="https://www.instagram.com/aradhanadairy.farm/" target="_blank" rel="noopener">Instagram</a><a href="../staff/" rel="nofollow">Staff login</a></p></dialog>
+<script src="data.js"></script>
+<script src="drop.js"></script>
+</body>
+</html>
