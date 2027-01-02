@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aaradhana Dairy Farm | Milk sweets, Keshod</title>
+<meta name="description" content="Walk along the sweet counter at Aaradhana Dairy Farm, Keshod. Put your sweets on the scale and order on WhatsApp.">
+<meta name="theme-color" content="#f4f6f1">
+<link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<link rel="preload" href="fonts/shrikhand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/shutter.webp" as="image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#weigh">Skip to ordering</a>
+<header>
+  <a class="logo" href="#shop" aria-label="Aaradhana Dairy Farm, back to top"><img src="../images/logo-on-light.svg" alt="" width="958" height="484"></a>
+  <nav><a href="#counter">Counter</a><a href="#milk">Our milk</a><a href="#gifts">Gifts</a><a href="#visit">Visit</a></nav>
+  <a class="pill" id="pill" href="#weigh">My scale <b id="total">0 g</b></a>
+</header>
+
+<main>
+<section id="shop" aria-label="The sweet counter">
+  <div class="stage" id="stage">
+    <div class="wall" id="wall"></div>
+    <div class="marble" id="marble"></div><div class="front"></div>
+    <ul id="track" aria-label="Our sweets"></ul>
+    <div class="shutter" id="shutter">
+      <h1 class="painted big" data-text="Aaradhana">Aaradhana</h1>
+      <p class="painted line" id="line">Milk sweets, Keshod, since 1999</p>
+      <a class="btn" href="#counter">Open the shop</a>
+    </div>
+  </div>
+  <span id="counter"></span>
+</section>
+
+<section id="weigh" aria-labelledby="wh">
+  <div class="pan"><canvas id="scale" width="670" height="510" role="img" aria-label="A brass scale that levels as you add sweets"></canvas></div>
+  <div class="slip">
+    <h2 id="wh">Weigh it out</h2>
+    <p id="hint" aria-live="polite"></p>
+    <ul id="items"></ul>
+    <div id="chips" role="group" aria-label="Add a sweet"></div>
+    <div id="send" hidden>
+      <label>Your name <input id="who" autocomplete="name"></label>
+      <label>Note <input id="note" placeholder="Date, pickup or delivery"></label>
+      <a class="btn" id="wa" target="_blank" rel="noopener">Order on WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<section id="milk" aria-labelledby="mh">
+  <h2 id="mh">One can a day in 1999.<br>A hundred cans a day now.</h2>
+  <img src="img/cans.webp" alt="One steel milk can standing beside a hundred more" loading="lazy" width="1600" height="900">
+  <dl><div><dt>20–25 litres</dt><dd>a day, from three brothers in one small room</dd></div><div><dt>2,000–2,500 litres</dt><dd>a day, in the family's own factory</dd></div></dl>
+</section>
+
+<section id="gifts">
+  <div class="gift"><img src="../images/gift-corporate.webp" alt="Aaradhana gift boxes in cream, blue, maroon and pink" loading="lazy" width="936" height="600">
+    <div><h2>Boxes with your name on them</h2><p>For offices, weddings and events.</p><a class="btn" data-wa="Hello, I would like to ask about gift boxes.">Ask about gift boxes</a></div></div>
+  <div class="ice"><div><h2>Ice cream? That's Scoopie'z.</h2><p>Made by us, with pure milk and cream.</p><a class="btn" href="https://scoopiez.in" target="_blank" rel="noopener">Visit scoopiez.in</a></div>
+    <img src="../images/scoopiez-cup.webp" alt="Scoopie'z ice cream cup with rose petals and nuts" loading="lazy" width="463" height="680"></div>
+</section>
+</main>
+
+<footer id="visit">
+  <div class="stage">
+    <div class="wall still"></div>
+    <div class="shutter" id="shut">
+      <h2 class="painted mid">Call us or come by</h2>
+      <a class="painted number" data-call data-number></a>
+      <p class="where"><a id="map" target="_blank" rel="noopener"></a><span id="hours" hidden></span><a id="email" hidden></a></p>
+      <p class="foot"><a class="btn" data-wa="Hello Aaradhana Dairy Farm, I would like to order sweets.">WhatsApp us</a><a href="https://www.instagram.com/aradhanadairy.farm/" target="_blank" rel="noopener">Instagram</a><a href="../staff/" rel="nofollow">Staff login</a></p>
+    </div>
+  </div>
+</footer>
+<script src="shop.js"></script>
+</body>
+</html>
