@@ -14,7 +14,7 @@ if 'mahal' in sys.argv:
     for d, tag in (('w', ''), ('p', '-tall')):
         src = sorted(glob.glob(f'{work}/{d}/palace-*.png')); t = f'{work}/i-{d}'
         if not src: continue
-        subprocess.run(['rm', '-rf', t]); os.makedirs(t + '/i'); ims = [grade(Image.open(p), 1.14, 1.05) for p in src]
+        subprocess.run(['rm', '-rf', t]); os.makedirs(t + '/i'); ims = [grade(Image.open(p), 1.14, 1.05, 1.1) for p in src]
         for i, im in enumerate(ims + ims[-1:] * 2): im.save(f'{t}/{i:03d}.png')
         subprocess.run(f'ffmpeg -v error -y -framerate 10 -i {t}/%03d.png -vf minterpolate=fps=20:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=none -start_number 0 {t}/i/%03d.png', shell=True, check=True); data = []
         for i in range(2 * len(ims) - 1): b = io.BytesIO(); (Image.open(f'{t}/i/{i:03d}.png').convert('RGB') if i % 2 else ims[i // 2]).save(b, 'WEBP', quality=72, method=5); data.append(b.getvalue())
