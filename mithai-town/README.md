@@ -15,5 +15,8 @@ To render the 3D pictures of all three new sites again:
     N=2 W=2700 H=1800 SPP=10 python tools/render.py town all renders
     N=121 W=1120 H=630 SPP=5 python tools/render.py palace all renders/w
     N=121 W=540 H=960 SPP=5 python tools/render.py palace all renders/p
+    FAST=$(python -c "print(','.join(str(2*i+1) for i in range(119) if i%20>=9))")
+    N=241 W=1120 H=630 SPP=4 python tools/render.py palace $FAST renders/w2
+    N=241 W=540 H=960 SPP=4 python tools/render.py palace $FAST renders/p2
     N=24 W=300 H=300 SPP=6 python tools/render.py kaju-katri all renders/one
     RENDERS=renders python tools/make_images.py town mahal drop

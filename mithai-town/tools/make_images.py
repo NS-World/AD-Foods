@@ -17,7 +17,8 @@ if 'mahal' in sys.argv:
         subprocess.run(['rm', '-rf', t]); os.makedirs(t + '/i'); ims = [grade(Image.open(p), 1.14, 1.05, 1.1) for p in src]
         for i, im in enumerate(ims + ims[-1:] * 2): im.save(f'{t}/{i:03d}.png')
         subprocess.run(f'ffmpeg -v error -y -framerate 10 -i {t}/%03d.png -vf minterpolate=fps=20:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=none -start_number 0 {t}/i/%03d.png', shell=True, check=True); data = []
-        for i in range(2 * len(ims) - 1): b = io.BytesIO(); (Image.open(f'{t}/i/{i:03d}.png').convert('RGB') if i % 2 else ims[i // 2]).save(b, 'WEBP', quality=72, method=5); data.append(b.getvalue())
+        real = lambda i: f'{work}/{d}2/palace-{i:03d}.png'   # where the camera is fast, made-up pictures smear, so those are rendered too
+        for i in range(2 * len(ims) - 1): b = io.BytesIO(); (ims[i // 2] if i % 2 == 0 else grade(Image.open(real(i)), 1.14, 1.05, 1.1) if os.path.exists(real(i)) else Image.open(f'{t}/i/{i:03d}.png').convert('RGB')).save(b, 'WEBP', quality=72, method=5); data.append(b.getvalue())
         open(f'{root}/mithai-mahal/frames/walk{tag}.bin', 'wb').write(struct.pack(f'<{len(data) + 1}I', len(data), *map(len, data)) + b''.join(data)); print('walk' + tag, len(data), sum(map(len, data)) // 1024, 'KB')
 if 'drop' in sys.argv:   # one sheet of 6 x 4 pictures for each sweet
     for first in sorted(glob.glob(f'{work}/one/*-000.png')):
